@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">শিশু পাঠশালা</string>
+    <string name="app_tagline">খেলতে খেলতে শিখি</string>
+    <string name="backend_base_url">https://REPLACE-WITH-RENDER-SERVICE.onrender.com</string>
+</resources>
