@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
         root.setPadding(dp(18),dp(26),dp(18),dp(28)); root.setBackgroundColor(0xFFF2F8FF);
         root.addView(label("শিশু পাঠশালা",30,0xFF12345A,true));
         root.addView(label("মুজাহিদ বাবা, চলো ছবি দেখে অক্ষর শিখি!",18,0xFF234567,true));
-        TextView teacher=label("👧🏻  আমি তোমার ছোট্ট শেখার বন্ধু!",19,0xFF7A4D91,true);
+        TextView teacher=label("🧒🏻  চলো, ছবি দেখে শিখি!  ⭐",20,0xFF7A4D91,true);
         teacher.setPadding(0,dp(12),0,dp(8)); root.addView(teacher);
         status=label("পাঠ লোড হচ্ছে…",14,0xFF52677D,false); status.setPadding(0,dp(8),0,dp(12)); root.addView(status);
         content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
@@ -123,9 +123,9 @@ public class MainActivity extends Activity {
         TextView art=label(picture,48,0xFF234567,false); art.setGravity(Gravity.CENTER); art.setPadding(0,dp(4),0,dp(5)); card.addView(art);
         TextView wordView=label(word,25,0xFF16734A,true); wordView.setGravity(Gravity.CENTER); card.addView(wordView);
         TextView sentence=label(phrase,19,0xFF34495E,true); sentence.setGravity(Gravity.CENTER); sentence.setPadding(0,dp(7),0,dp(10)); card.addView(sentence);
-        TextView action=label("🔊 শুনি ও শিখি",16,0xFF1769AA,true); action.setGravity(Gravity.CENTER); card.addView(action);
-        card.setOnClickListener(v->speakLesson(letter,word,phrase,subject));
-        Animation fade=new AlphaAnimation(0.15f,1f); fade.setDuration(450); card.startAnimation(fade);
+        TextView action=label("🔊 অক্ষর • শব্দ • বাক্য শুনতে চাপ দাও",16,0xFF1769AA,true); action.setGravity(Gravity.CENTER); card.addView(action);
+        card.setOnClickListener(v->speakLesson(letter,word,phrase,subject));\n        card.setContentDescription(letter+" "+word+" "+phrase+"। শুনতে ডাবল ট্যাপ করো।");
+        Animation fade=new AlphaAnimation(0.15f,1f); fade.setDuration(450); card.startAnimation(fade);\n        android.view.animation.ScaleAnimation pop=new android.view.animation.ScaleAnimation(0.96f,1f,0.96f,1f,Animation.RELATIVE_TO_SELF,0.5f,Animation.RELATIVE_TO_SELF,0.5f); pop.setDuration(350); card.startAnimation(pop);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,0,0,dp(16)); content.addView(card,p);
     }
 
