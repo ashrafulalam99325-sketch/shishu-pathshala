@@ -3,6 +3,11 @@ package com.shishupathshala.app;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Typeface;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.BitmapFactory;
+import android.graphics.Bitmap;
+import android.widget.ImageView;
 import android.view.Gravity;
 import android.view.View;
 import android.view.animation.AlphaAnimation;
@@ -120,18 +125,53 @@ public class MainActivity extends Activity {
         card.setGravity(Gravity.CENTER_HORIZONTAL); card.setPadding(dp(16),dp(18),dp(16),dp(18));
         card.setBackgroundColor(0xFFFFFFFF); card.setElevation(dp(4));
         TextView big=label(letter,54,0xFF12345A,true); big.setGravity(Gravity.CENTER); card.addView(big);
-        TextView art=label(picture,48,0xFF234567,false); art.setGravity(Gravity.CENTER); art.setPadding(0,dp(4),0,dp(5)); card.addView(art);
+        ImageView art=new ImageView(this); art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams artParams=new LinearLayout.LayoutParams(-1,dp(190)); artParams.setMargins(0,dp(8),0,dp(8)); card.addView(art,artParams);
+        loadEmojiIllustration(art,picture);
         TextView wordView=label(word,25,0xFF16734A,true); wordView.setGravity(Gravity.CENTER); card.addView(wordView);
         TextView sentence=label(phrase,19,0xFF34495E,true); sentence.setGravity(Gravity.CENTER); sentence.setPadding(0,dp(7),0,dp(10)); card.addView(sentence);
         TextView action=label("🔊 অক্ষর • শব্দ • বাক্য শুনতে চাপ দাও",16,0xFF1769AA,true); action.setGravity(Gravity.CENTER); card.addView(action);
-        card.setOnClickListener(v->speakLesson(letter,word,phrase,subject));
+        card.setOnClickListener(v->{ speakLesson(letter,word,phrase,subject); art.animate().scaleX(1.12f).scaleY(1.12f).setDuration(180).withEndAction(()->art.animate().scaleX(1f).scaleY(1f).setDuration(180).start()).start(); });
         card.setContentDescription(letter+" "+word+" "+phrase+"। শুনতে ডাবল ট্যাপ করো।");
         Animation fade=new AlphaAnimation(0.15f,1f); fade.setDuration(450); card.startAnimation(fade);
         android.view.animation.ScaleAnimation pop=new android.view.animation.ScaleAnimation(0.96f,1f,0.96f,1f,Animation.RELATIVE_TO_SELF,0.5f,Animation.RELATIVE_TO_SELF,0.5f); pop.setDuration(350); card.startAnimation(pop);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,0,0,dp(16)); content.addView(card,p);
     }
 
-    private void speakLesson(String letter,String word,String phrase,String subject) {
+
+    private void loadEmojiIllustration(ImageView target,String emoji) {
+        StringBuilder code=new StringBuilder();
+        for(int i=0;i<emoji.length();) {
+            int cp=emoji.codePointAt(i); i+=Character.charCount(cp);
+            if(code.length()>0) code.append("-");
+            code.append(Integer.toHexString(cp));
+        }
+        String imageUrl="https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/72x72/"+code+".png";
+        new Thread(()->{
+            try {
+                HttpURLConnection conn=(HttpURLConnection)new URL(imageUrl).openConnection();
+                conn.setConnectTimeout(8000); conn.setReadTimeout(8000);
+                Bitmap bitmap=BitmapFactory.decodeStream(conn.getInputStream()); conn.disconnect();
+                if(bitmap!=null) runOnUiThread(()->target.setImageBitmap(bitmap));
+            } catch(Exception ignored) { runOnUiThread(()->target.setImageDrawable(null)); }
+        }).start();
+    }
+
+    private class TeacherView extends View {
+        private final Paint p=new Paint(3);
+        TeacherView(){super(MainActivity.this);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+        @Override protected void onDraw(Canvas c){
+            super.onDraw(c); float w=getWidth(), h=getHeight(), cx=w/2f, cy=h/2f;
+            p.setColor(0xFFFFE3C2); c.drawCircle(cx,cy-15,43,p);
+            p.setColor(0xFF493126); c.drawArc(cx-45,cy-63,cx+45,cy+4,180,180,false,p);
+            p.setColor(0xFF222222); c.drawCircle(cx-15,cy-20,4,p); c.drawCircle(cx+15,cy-20,4,p);
+            p.setColor(0xFFE97979); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3); c.drawArc(cx-13,cy-8,cx+13,cy+12,10,160,false,p); p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFF63A9D8); c.drawRoundRect(cx-53,cy+29,cx+53,cy+115,30,30,p);
+            p.setColor(0xFFFFD166); c.drawCircle(cx-54,cy+58,13,p); c.drawCircle(cx+54,cy+58,13,p);
+            p.setColor(0xFF315A78); c.drawRoundRect(cx-75,cy+105,cx+75,cy+116,8,8,p);
+        }
+    }
+\n    private void speakLesson(String letter,String word,String phrase,String subject) {
         if(!ttsReady){Toast.makeText(this,"ফোনের Text-to-Speech প্রস্তুত হচ্ছে",Toast.LENGTH_SHORT).show();return;}
         Locale locale=subject.equals("english")?Locale.US:subject.equals("arabic")?new Locale("ar"):new Locale("bn");
         int result=tts.setLanguage(locale);
