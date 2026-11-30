@@ -3,7 +3,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Shishu Pathshala API", version="0.2.0")
+app = FastAPI(title="Shishu Pathshala API", version="0.3.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"])
 
 class AnswerRequest(BaseModel):
@@ -11,58 +11,93 @@ class AnswerRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=500)
     answer: str = Field(min_length=1, max_length=300)
 
+def cards(rows):
+    return [{"letter":a,"word":w,"phrase":p,"picture":pic,"pronunciation":pron} for a,w,p,pic,pron in rows]
+
 LESSONS = {
-    "bangla": [
-        {"title": "স্বরবর্ণ", "items": list("অআইঈউঊঋএঐওঔ")},
-        {"title": "ব্যঞ্জনবর্ণ (প্রথম ভাগ)", "items": list("কখগঘঙচছজঝঞ")},
-        {"title": "ব্যঞ্জনবর্ণ (দ্বিতীয় ভাগ)", "items": list("টঠডঢণতথদধন")},
-        {"title": "ব্যঞ্জনবর্ণ (তৃতীয় ভাগ)", "items": list("পফবভমযরলশষসহ")},
-        {"title": "বিশেষ বর্ণ", "items": ["ড়", "ঢ়", "য়", "ৎ", "ং", "ঃ", "ঁ"]}
-    ],
-    "english": [
-        {"title": "English Alphabet A–Z", "items": list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")},
-        {"title": "Small Letters a–z", "items": list("abcdefghijklmnopqrstuvwxyz")}
-    ],
-    "arabic": [
-        {"title": "আরবি হরফ পরিচিতি", "items": ["ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"]}
-    ],
-    "math": [
-        {"title": "বাংলা সংখ্যা ০–২০", "items": ["০","১","২","৩","৪","৫","৬","৭","৮","৯","১০","১১","১২","১৩","১৪","১৫","১৬","১৭","১৮","১৯","২০"]},
-        {"title": "যোগের উদাহরণ", "items": ["১ + ১ = ২","২ + ১ = ৩","২ + ২ = ৪","৩ + ২ = ৫"]},
-        {"title": "বিয়োগের উদাহরণ", "items": ["২ − ১ = ১","৩ − ১ = ২","৪ − ২ = ২","৫ − ২ = ৩"]}
-    ],
-    "general_knowledge": [
-        {"title": "আমাদের চারপাশ", "items": ["সূর্য","চাঁদ","পানি","গাছ","আকাশ","মাটি"]},
-        {"title": "রং পরিচিতি", "items": ["লাল","নীল","সবুজ","হলুদ","সাদা","কালো"]},
-        {"title": "প্রাণী পরিচিতি", "items": ["বিড়াল","কুকুর","গরু","ছাগল","পাখি","মাছ"]},
-        {"title": "শরীরের অঙ্গ", "items": ["চোখ","কান","নাক","মুখ","হাত","পা"]}
-    ],
+ "bangla": [
+  {"title":"স্বরবর্ণ — ছবি, শব্দ ও বাক্য", "items":cards([
+   ("অ","অজগর","অজগরটি বনে থাকে।","🐍","অ"),
+   ("আ","আম","আমটি আমি খাবো।","🥭","আ"),
+   ("ই","ইলিশ","ইলিশ মাছ নদীতে থাকে।","🐟","ই"),
+   ("ঈ","ঈগল","ঈগল আকাশে উড়ে।","🦅","ঈ"),
+   ("উ","উট","উট মরুভূমিতে চলে।","🐪","উ"),
+   ("ঊ","ঊষা","ঊষার আলো ফুটেছে।","🌅","ঊ"),
+   ("ঋ","ঋষি","ঋষি বনে থাকেন।","🧙","ঋ"),
+   ("এ","একতারা","একতারা দিয়ে গান গাই।","🎸","এ"),
+   ("ঐ","ঐরাবত","ঐরাবত একটি হাতির নাম।","🐘","ঐ"),
+   ("ও","ওল","ওল দিয়ে তরকারি হয়।","🥔","ও"),
+   ("ঔ","ঔষধ","অসুস্থ হলে ঔষধ খাই।","💊","ঔ")
+  ])},
+  {"title":"ব্যঞ্জনবর্ণ — প্রথম ভাগ", "items":cards([
+   ("ক","কলা","কলা একটি মজার ফল।","🍌","ক"),("খ","খরগোশ","খরগোশ লাফায়।","🐇","খ"),
+   ("গ","গরু","গরু আমাদের দুধ দেয়।","🐄","গ"),("ঘ","ঘড়ি","ঘড়ি সময় দেখায়।","🕒","ঘ"),
+   ("ঙ","ব্যাঙ","ব্যাঙ পানিতে সাঁতার কাটে।","🐸","ঙ"),("চ","চাঁদ","চাঁদ রাতে দেখা যায়।","🌙","চ"),
+   ("ছ","ছাতা","বৃষ্টিতে ছাতা ধরি।","☂️","ছ"),("জ","জাহাজ","জাহাজ সাগরে চলে।","🚢","জ"),
+   ("ঝ","ঝর্ণা","ঝর্ণা থেকে পানি পড়ে।","🏞️","ঝ"),("ঞ","জ্ঞান","জ্ঞান আমাদের শক্তি।","📚","ঞ")
+  ])},
+  {"title":"ব্যঞ্জনবর্ণ — দ্বিতীয় ভাগ", "items":cards([
+   ("ট","টমেটো","টমেটো লাল রঙের।","🍅","ট"),("ঠ","ঠেলাগাড়ি","ঠেলাগাড়ি দিয়ে মাল টানি।","🛒","ঠ"),
+   ("ড","ডাব","ডাবের পানি মিষ্টি।","🥥","ড"),("ঢ","ঢোল","ঢোল বাজে ধুমধাম।","🥁","ঢ"),
+   ("ণ","হরিণ","হরিণ বনে থাকে।","🦌","ণ"),("ত","তরমুজ","তরমুজে অনেক পানি।","🍉","ত"),
+   ("থ","থালা","থালায় ভাত খাই।","🍽️","থ"),("দ","দোয়েল","দোয়েল জাতীয় পাখি।","🐦","দ"),
+   ("ধ","ধান","ধান থেকে চাল হয়।","🌾","ধ"),("ন","নৌকা","নৌকা নদীতে চলে।","🛶","ন")
+  ])},
+  {"title":"ব্যঞ্জনবর্ণ — তৃতীয় ভাগ", "items":cards([
+   ("প","পাখি","পাখি আকাশে ওড়ে।","🕊️","প"),("ফ","ফুল","ফুলের সুন্দর গন্ধ।","🌼","ফ"),
+   ("ব","বই","আমি বই পড়ি।","📖","ব"),("ভ","ভালুক","ভালুক বনে থাকে।","🐻","ভ"),
+   ("ম","মাছ","মাছ পানিতে থাকে।","🐠","ম"),("য","যব","যব এক ধরনের শস্য।","🌾","য"),
+   ("র","রাজা","রাজা প্রজাদের দেখেন।","👑","র"),("ল","লেবু","লেবু টক হয়।","🍋","ল"),
+   ("শ","শাপলা","শাপলা পানিতে ফোটে।","🪷","শ"),("ষ","ষাঁড়","ষাঁড় মাঠে ঘাস খায়।","🐂","ষ"),
+   ("স","সিংহ","সিংহ বনের প্রাণী।","🦁","স"),("হ","হাতি","হাতি বড় প্রাণী।","🐘","হ")
+  ])}
+ ],
+ "english":[
+  {"title":"Capital Letters A–Z", "items":cards([
+   ("A","Apple","A is for Apple.","🍎","এ"),("B","Ball","I play with a Ball.","⚽","বি"),("C","Cat","The Cat says meow.","🐱","সি"),
+   ("D","Dog","The Dog can run.","🐶","ডি"),("E","Elephant","The Elephant is big.","🐘","ই"),("F","Fish","A Fish can swim.","🐟","এফ"),
+   ("G","Grapes","Grapes are sweet.","🍇","জি"),("H","Hat","I wear a Hat.","🎩","এইচ"),("I","Ice cream","I like Ice cream.","🍦","আই"),
+   ("J","Juice","I drink Juice.","🧃","জে"),("K","Kite","The Kite flies high.","🪁","কে"),("L","Lion","The Lion is strong.","🦁","এল"),
+   ("M","Mango","Mango is a tasty fruit.","🥭","এম"),("N","Nest","A bird lives in a Nest.","🪺","এন"),("O","Orange","An Orange is juicy.","🍊","ও"),
+   ("P","Parrot","A Parrot can talk.","🦜","পি"),("Q","Queen","The Queen wears a crown.","👸","কিউ"),("R","Rabbit","A Rabbit hops.","🐇","আর"),
+   ("S","Sun","The Sun is bright.","☀️","এস"),("T","Tiger","The Tiger has stripes.","🐅","টি"),("U","Umbrella","I use an Umbrella.","☂️","ইউ"),
+   ("V","Van","The Van is blue.","🚐","ভি"),("W","Watch","My Watch tells time.","⌚","ডাবলিউ"),("X","Xylophone","I play the Xylophone.","🎼","এক্স"),
+   ("Y","Yo-yo","I play with a Yo-yo.","🪀","ওয়াই"),("Z","Zebra","A Zebra has stripes.","🦓","জেড")
+  ])},
+  {"title":"Small Letters a–z", "items":cards([(c,c.upper()+" — একই শব্দ",c+" is for "+w+".",pic,pron) for c,w,pic,pron in [
+   ("a","Apple","🍎","এ"),("b","Ball","⚽","বি"),("c","Cat","🐱","সি"),("d","Dog","🐶","ডি"),("e","Elephant","🐘","ই"),("f","Fish","🐟","এফ"),("g","Grapes","🍇","জি"),("h","Hat","🎩","এইচ"),("i","Ice cream","🍦","আই"),("j","Juice","🧃","জে"),("k","Kite","🪁","কে"),("l","Lion","🦁","এল"),("m","Mango","🥭","এম"),("n","Nest","🪺","এন"),("o","Orange","🍊","ও"),("p","Parrot","🦜","পি"),("q","Queen","👸","কিউ"),("r","Rabbit","🐇","আর"),("s","Sun","☀️","এস"),("t","Tiger","🐅","টি"),("u","Umbrella","☂️","ইউ"),("v","Van","🚐","ভি"),("w","Watch","⌚","ডাবলিউ"),("x","Xylophone","🎼","এক্স"),("y","Yo-yo","🪀","ওয়াই"),("z","Zebra","🦓","জেড")
+  ])]}
+ ],
+ "arabic":[
+  {"title":"আরবি হরফ — উদাহরণ শব্দ ও ছবি", "items":cards([
+   ("ا","أَسَدٌ (আসাদ)","اَ — أَسَدٌ : সিংহ","🦁","আলিফ"),("ب","بَطَّةٌ (বাত্তাহ)","بَ — بَطَّةٌ : হাঁস","🦆","বা"),("ت","تُفَّاحٌ (তুফফাহ)","تُ — تُفَّاحٌ : আপেল","🍎","তা"),
+   ("ث","ثَعْلَبٌ (সা'লাব)","ثَ — ثَعْلَبٌ : শিয়াল","🦊","ছা"),("ج","جَمَلٌ (জামাল)","جَ — جَمَلٌ : উট","🐪","জীম"),("ح","حِصَانٌ (হিসান)","حِ — حِصَانٌ : ঘোড়া","🐎","হা"),("خ","خُبْزٌ (খুবজ)","خُ — خُبْزٌ : রুটি","🍞","খা"),
+   ("د","دِيكٌ (দীক)","دِ — دِيكٌ : মোরগ","🐓","দাল"),("ذ","ذُرَّةٌ (যুররাহ)","ذُ — ذُرَّةٌ : ভুট্টা","🌽","যাল"),("ر","رُمَّانٌ (রুম্মান)","رُ — رُمَّانٌ : ডালিম","🍎","রা"),("ز","زَهْرَةٌ (যাহরাহ)","زَ — زَهْرَةٌ : ফুল","🌷","যাই"),
+   ("س","سَمَكٌ (সামাক)","سَ — سَمَكٌ : মাছ","🐟","সীন"),("ش","شَمْسٌ (শামস)","شَ — شَمْسٌ : সূর্য","☀️","শীন"),("ص","صَقْرٌ (সাকর)","صَ — صَقْرٌ : বাজপাখি","🦅","সোয়াদ"),("ض","ضِفْدَعٌ (দিফদা)","ضِ — ضِفْدَعٌ : ব্যাঙ","🐸","দোয়াদ"),
+   ("ط","طَائِرٌ (তাইর)","طَ — طَائِرٌ : পাখি","🐦","ত্বা"),("ظ","ظَرْفٌ (যরফ)","ظَ — ظَرْفٌ : খাম","✉️","যোয়া"),("ع","عِنَبٌ (ইনাব)","عِ — عِنَبٌ : আঙুর","🍇","আইন"),("غ","غُرَابٌ (গুরাব)","غُ — غُرَابٌ : কাক","🐦‍⬛","গইন"),
+   ("ف","فِيلٌ (ফীল)","فِ — فِيلٌ : হাতি","🐘","ফা"),("ق","قَمَرٌ (কামার)","قَ — قَمَرٌ : চাঁদ","🌙","ক্বাফ"),("ك","كِتَابٌ (কিতাব)","كِ — كِتَابٌ : বই","📘","কাফ"),("ل","لَيْمُونٌ (লাইমুন)","لَ — لَيْمُونٌ : লেবু","🍋","লাম"),
+   ("م","مَوْزٌ (মাওজ)","مَ — مَوْزٌ : কলা","🍌","মীম"),("ن","نَجْمٌ (নাজম)","نَ — نَجْمٌ : তারা","⭐","নূন"),("ه","هِلالٌ (হিলাল)","هِ — هِلالٌ : নতুন চাঁদ","🌙","হা"),("و","وَرْدَةٌ (ওয়ারদাহ)","وَ — وَرْدَةٌ : গোলাপ","🌹","ওয়াও"),("ي","يَدٌ (ইয়াদ)","يَ — يَدٌ : হাত","✋","ইয়া")
+  ])}
+ ],
+ "math":[{"title":"বাংলা সংখ্যা ০–২০","items":cards([(str(i),["শূন্য","এক","দুই","তিন","চার","পাঁচ","ছয়","সাত","আট","নয়","দশ","এগারো","বারো","তেরো","চৌদ্দ","পনেরো","ষোলো","সতেরো","আঠারো","উনিশ","বিশ"][i],["শূন্য মানে কিছু নেই।","আমার একটি বল আছে।","আমার দুটি চোখ আছে।"][min(i,2)],"🔢",str(i)) for i in range(21)])}],
+ "general_knowledge":[{"title":"আমাদের চারপাশ","items":cards([(w,w,p,pic,w) for w,p,pic in [("সূর্য","সূর্য আলো দেয়।","☀️"),("চাঁদ","চাঁদ রাতে দেখা যায়।","🌙"),("পানি","আমরা পানি পান করি।","💧"),("গাছ","গাছ আমাদের ছায়া দেয়।","🌳"),("আকাশ","আকাশ অনেক বড়।","🌤️"),("মাটি","মাটিতে গাছ জন্মায়।","🌱")]])}]
 }
 
 @app.get("/")
 def root():
-    return {"name": "Shishu Pathshala API", "version": "0.2.0", "status": "running"}
-
+ return {"name":"Shishu Pathshala API","version":"0.3.0","status":"running"}
 @app.get("/health")
 def health():
-    return {"status": "ok", "version": "0.2.0"}
-
+ return {"status":"ok","version":"0.3.0"}
 @app.get("/v1/subjects")
 def subjects():
-    return [{"id": k, "name_bn": v} for k, v in [("bangla", "বাংলা"), ("english", "ইংরেজি"), ("arabic", "আরবি"), ("math", "গণিত"), ("general_knowledge", "সাধারণ জ্ঞান")]]
-
+ return [{"id":k,"name_bn":v} for k,v in [("bangla","বাংলা"),("english","ইংরেজি"),("arabic","আরবি"),("math","গণিত"),("general_knowledge","সাধারণ জ্ঞান")]]
 @app.get("/v1/lessons/{subject}")
-def lessons(subject: str):
-    if subject not in LESSONS:
-        raise HTTPException(status_code=404, detail="subject_not_found")
-    return {"subject": subject, "lessons": LESSONS[subject]}
-
+def lessons(subject:str):
+ if subject not in LESSONS: raise HTTPException(status_code=404,detail="subject_not_found")
+ return {"subject":subject,"lessons":LESSONS[subject]}
 @app.post("/v1/check-answer")
-def check_answer(req: AnswerRequest):
-    correct = req.answer.strip().casefold() == req.prompt.strip().casefold()
-    if correct:
-        return {"correct": True, "feedback_bn": "দারুণ! তোমার উত্তর ঠিক হয়েছে।", "feedback_en": "Great work! Your answer is correct."}
-    return {"correct": False, "feedback_bn": "আবার চেষ্টা করি। তুমি পারবে!", "feedback_en": "Let's try again. You can do it!"}
-
-# Quran audio, tajweed, makhraj scoring and AI neural voices are not enabled
-# until licensed audio, qualified review and provider credentials are available.
+def check_answer(req:AnswerRequest):
+ correct=req.answer.strip().casefold()==req.prompt.strip().casefold()
+ return {"correct":correct,"feedback_bn":"দারুণ! তোমার উত্তর ঠিক হয়েছে।" if correct else "আবার চেষ্টা করি। তুমি পারবে!","feedback_en":"Great work!" if correct else "Let's try again!"}
+# Arabic examples are beginner vocabulary aids, not a substitute for teacher/Qari-verified tajweed instruction.
