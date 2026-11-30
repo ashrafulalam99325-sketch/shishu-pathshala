@@ -6,7 +6,7 @@ services:
     region: singapore
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    dockerContext: ./backend
+    dockerContext: .
     healthCheckPath: /health
     autoDeploy: true
     envVars:
