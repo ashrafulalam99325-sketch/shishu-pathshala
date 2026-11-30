@@ -124,8 +124,10 @@ public class MainActivity extends Activity {
         TextView wordView=label(word,25,0xFF16734A,true); wordView.setGravity(Gravity.CENTER); card.addView(wordView);
         TextView sentence=label(phrase,19,0xFF34495E,true); sentence.setGravity(Gravity.CENTER); sentence.setPadding(0,dp(7),0,dp(10)); card.addView(sentence);
         TextView action=label("🔊 অক্ষর • শব্দ • বাক্য শুনতে চাপ দাও",16,0xFF1769AA,true); action.setGravity(Gravity.CENTER); card.addView(action);
-        card.setOnClickListener(v->speakLesson(letter,word,phrase,subject));\n        card.setContentDescription(letter+" "+word+" "+phrase+"। শুনতে ডাবল ট্যাপ করো।");
-        Animation fade=new AlphaAnimation(0.15f,1f); fade.setDuration(450); card.startAnimation(fade);\n        android.view.animation.ScaleAnimation pop=new android.view.animation.ScaleAnimation(0.96f,1f,0.96f,1f,Animation.RELATIVE_TO_SELF,0.5f,Animation.RELATIVE_TO_SELF,0.5f); pop.setDuration(350); card.startAnimation(pop);
+        card.setOnClickListener(v->speakLesson(letter,word,phrase,subject));
+        card.setContentDescription(letter+" "+word+" "+phrase+"। শুনতে ডাবল ট্যাপ করো।");
+        Animation fade=new AlphaAnimation(0.15f,1f); fade.setDuration(450); card.startAnimation(fade);
+        android.view.animation.ScaleAnimation pop=new android.view.animation.ScaleAnimation(0.96f,1f,0.96f,1f,Animation.RELATIVE_TO_SELF,0.5f,Animation.RELATIVE_TO_SELF,0.5f); pop.setDuration(350); card.startAnimation(pop);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,0,0,dp(16)); content.addView(card,p);
     }
 
